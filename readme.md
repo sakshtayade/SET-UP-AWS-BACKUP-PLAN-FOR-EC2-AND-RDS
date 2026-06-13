@@ -308,6 +308,51 @@ Verify:
 
 ---
 
+# AWS Console Sections Used
+### Amazon EC2
+* Instances
+* Security Groups
+* Key Pairs
+### Amazon RDS
+* Databases
+* Connectivity & Security
+* DB Subnet Groups
+### AWS Backup
+* Backup Vaults
+* Backup Plans
+* Protected Resources
+* Backup Jobs
+* Recovery Points
+
+---
+
+# **Issues Faced and Resolution**
+## **Issue 1: DB Subnet Group Error**
+
+Problem:
+The DB subnet group did not meet Availability Zone coverage requirements.
+
+Resolution:
+Created a DB Subnet Group using subnets from multiple Availability Zones.
+
+## **Issue 2: RDS Connectivity Timeout**
+
+Problem:
+Connection to the RDS endpoint timed out on port 3306.
+
+Resolution:
+Updated Security Group inbound rules and verified EC2-to-RDS network connectivity.
+
+## **Issue 3: Unknown Database Error**
+
+Problem:
+Received an "Unknown database 'backupdb'" error while creating tables.
+
+Resolution:
+Created the database manually and then selected it using the USE backupdb; command before creating tables.
+
+---
+
 # Conclusion
 
 This project provided hands-on experience with AWS Backup, Amazon EC2, and Amazon RDS. A centralized backup strategy was implemented to protect cloud infrastructure and database resources. Automated backups were configured, recovery points were validated, and disaster recovery concepts were explored.
