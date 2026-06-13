@@ -1,0 +1,191 @@
+ #  **SET UP AWS BACKUP PLAN FOR EC2 AND RDS** 
+
+## Project Objective
+
+The objective of this project is to implement a centralized backup and recovery solution using AWS Backup for Amazon EC2 and Amazon RDS resources.
+This project demonstrates how organizations protect critical infrastructure and databases against accidental deletion, system failures, ransomware attacks, and disaster recovery scenarios.
+
+## Project Architecture
+ ```bash             
+                    AWS Backup
+                         |
+        ----------------------------------
+        |                                |
+        |                                |
+   Amazon EC2                      Amazon RDS
+ (Apache Web Server)            (MySQL Database)
+        |                                |
+        |                                |
+   Test Files                     Student Records
+
+```
+
+---
+
+## Prerequisites
+
+**Before starting this project, ensure the following:**
+
+* AWS Account
+* IAM User with Administrator Access
+* EC2 Key Pair
+* Basic Linux Knowledge
+* Internet Connection
+
+---
+
+## AWS Services Used
+
+|Service	| Purpose |
+|:---- | :---- |
+Amazon EC2	| Host sample web application
+Amazon RDS |	Host MySQL database
+AWS Backup|	Centralized backup management
+IAM |	Access management
+VPC |	Network configuration
+Security Groups |	Network security
+
+---
+
+# **Step 1: Launch EC2 Instance**
+**Create EC2 Instance**
+
+Navigate to:
+
+```bash
+AWS Console → EC2 → Launch Instance
+```
+
+**Configuration**
+|Parameter|	Value|
+| :---- | :----|
+Name |	Backup-Project-EC2
+AMI | Ubuntu 24.04 LTS
+Instance Type |	t2.micro
+Key Pair |	Existing/New
+Security Group |	SSH (22), HTTP (80)
+
+Click Launch Instance.
+
+![01](./imgs/Screenshot%202026-06-13%20133950.png)
+
+----
+
+# **Step 2: Connect to EC2**
+
+Connect using SSH:
+
+ssh -i project.pem ubuntu@ < EC2-Public-IP >
+
+Verify connection.
+
+![02](./imgs/Screenshot%202026-06-13%20134151.png)
+
+---
+
+# **Step 3: Install Apache Web Server**
+
+Update packages:
+```bash
+sudo apt update
+```
+Install Apache:
+```bash
+sudo apt install apache2 -y
+```
+Check status:
+```bash
+sudo systemctl status apache2
+```
+Enable service:
+```bash
+sudo systemctl enable apache2
+```
+![03](./imgs/Screenshot%202026-06-13%20134647.png)
+![04](./imgs/Screenshot%202026-06-13%20134730.png)
+
+
+---
+
+# **Step 4: Create Sample Data**
+
+Create a sample webpage:
+```bash
+echo "<h1>AWS Backup Project</h1>" | sudo tee /var/www/html/index.html
+
+Open browser:
+
+http://<EC2-Public-IP>
+
+Output:
+
+AWS Backup Project
+```
+![05](./imgs/Screenshot%202026-06-13%20134928.png)
+
+-----
+# **Step 5: Create Additional Files**
+
+Create sample business data:
+```bash
+mkdir backup-data
+
+cd backup-data
+
+Create file:
+
+echo "Important Project File" > project.txt
+
+Verify:
+
+cat project.txt
+
+Output:
+
+Important Project File
+```
+![06](./imgs/Screenshot%202026-06-13%20135101.png)
+
+----
+
+# **Step 6: Create Amazon RDS Database**
+
+Navigate to:
+
+```bash 
+AWS Console → RDS → Create Database
+```
+Configuration
+---
+|Parameter|	Value
+|:--- | :---- |
+Engine	|MySQL
+Template |	Free Tier
+DB Identifier |	backup-project
+Username |	admin
+Instance Class |	db.t3.micro
+Storage |	20 GB GP3|
+
+**Connectivity**
+* Select the same VPC as EC2.
+* Create a DB Subnet Group with subnets from multiple Availability Zones.
+* Enable Public Access (for testing).
+* Allow MySQL traffic on port 3306.
+
+Create the database and wait until the status changes to Available.
+ ![07](./imgs/Screenshot%202026-06-13%20140010.png)
+ ![08](./imgs/Screenshot%202026-06-13%20141832.png)
+
+ ___
+
+ # **Step 6: Connect to Database**
+
+```bash
+Install MySQL Client:
+
+sudo apt install mysql-client -y
+
+Connect:
+
+mysql -h <RDS-ENDPOINT> -u admin -p
+```
