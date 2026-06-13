@@ -1,11 +1,8 @@
- #  **SET UP AWS BACKUP PLAN FOR EC2 AND RDS** 
-
+ #  **SET-UP AWS BACKUP PLAN FOR EC2 AND RDS** 
 ## Project Objective
 
 The objective of this project is to implement a centralized backup and recovery solution using AWS Backup for Amazon EC2 and Amazon RDS resources.
-This project demonstrates how organizations protect critical infrastructure and databases against accidental deletion, system failures, ransomware attacks, and disaster recovery scenarios.
-
-## Project Architecture
+This project demonstrates how organizations protect critical infrastructure and databases against accidental deletion, system failures, ransomware attacks, and disaster recovery scenarios.## Project Architecture
  ```bash             
                     AWS Backup
                          |
@@ -19,11 +16,9 @@ This project demonstrates how organizations protect critical infrastructure and 
    Test Files                     Student Records
 
 ```
-
 ---
 
 ## Prerequisites
-
 **Before starting this project, ensure the following:**
 
 * AWS Account
@@ -31,7 +26,6 @@ This project demonstrates how organizations protect critical infrastructure and 
 * EC2 Key Pair
 * Basic Linux Knowledge
 * Internet Connection
-
 ---
 
 ## AWS Services Used
@@ -44,18 +38,15 @@ AWS Backup|	Centralized backup management
 IAM |	Access management
 VPC |	Network configuration
 Security Groups |	Network security
-
 ---
 
 # **Step 1: Launch EC2 Instance**
 **Create EC2 Instance**
-
 Navigate to:
 
 ```bash
 AWS Console → EC2 → Launch Instance
 ```
-
 **Configuration**
 |Parameter|	Value|
 | :---- | :----|
@@ -66,25 +57,19 @@ Key Pair |	Existing/New
 Security Group |	SSH (22), HTTP (80)
 
 Click Launch Instance.
-
 ![01](./imgs/Screenshot%202026-06-13%20133950.png)
 
 ----
 
 # **Step 2: Connect to EC2**
-
 Connect using SSH:
-
 ssh -i project.pem ubuntu@ < EC2-Public-IP >
-
 Verify connection.
-
 ![02](./imgs/Screenshot%202026-06-13%20134151.png)
 
 ---
 
 # **Step 3: Install Apache Web Server**
-
 Update packages:
 ```bash
 sudo apt update
@@ -108,7 +93,6 @@ sudo systemctl enable apache2
 ---
 
 # **Step 4: Create Sample Data**
-
 Create a sample webpage:
 ```bash
 echo "<h1>AWS Backup Project</h1>" | sudo tee /var/www/html/index.html
@@ -175,10 +159,9 @@ Storage |	20 GB GP3|
 Create the database and wait until the status changes to Available.
  ![07](./imgs/Screenshot%202026-06-13%20140010.png)
  ![08](./imgs/Screenshot%202026-06-13%20141832.png)
+___
 
- ___
-
- # **Step 6: Connect to Database**
+ # **Step 7: Connect to Database**
 
 ```bash
 Install MySQL Client:
@@ -189,3 +172,143 @@ Connect:
 
 mysql -h <RDS-ENDPOINT> -u admin -p
 ```
+
+![09](./imgs/Screenshot%202026-06-13%20141948.png)
+
+----
+
+# **Step 8: Create Database and Table**
+
+```bash
+Create database:
+
+CREATE DATABASE backupdb;
+
+Select database:
+
+USE backupdb;
+
+Create table:
+
+CREATE TABLE students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100)
+);
+
+Insert data:
+
+INSERT INTO students(name,email)
+VALUES ('Sakshi','sakshi@gmail.com');
+
+Verify:
+
+SELECT * FROM students;
+```
+![10](./imgs/Screenshot%202026-06-13%20154621.png)
+
+----
+
+# **Step 9: Create Backup Vault**
+
+Navigate to:
+```bash
+AWS Backup → Backup Vaults
+```
+Create:
+```bash
+Vault Name:
+project-backup-vault
+```
+Use default AWS-managed encryption key.
+
+![11](./imgs/Screenshot%202026-06-13%20155005.png)
+
+----
+
+# **Step 10: Create Backup Plan**
+```bash
+Navigate to:
+
+AWS Backup → Backup Plans → Create Backup Plan
+
+Configuration:
+
+Plan Name:
+Daily-Backup-Plan
+
+Rule Name:
+DailyBackup
+
+Frequency:
+Daily
+
+Retention:
+7 Days
+
+Backup Vault:
+project-backup-vault
+
+Create the plan.
+```
+![12](./imgs/Screenshot%202026-06-13%20155307.png)
+
+---
+
+# **Step 11: Assign Resources**
+
+Assign the following resources:
+```bash
+Amazon EC2 Instance
+Amazon RDS Database
+```
+Create the assignment.
+![13](./imgs/Screenshot%202026-06-13%20155852.png)
+![14](./imgs/Screenshot%202026-06-13%20155907.png)
+___
+
+# **Step 12: Run On-Demand Backup**
+
+Navigate to:
+
+* AWS Backup → Protected Resources
+
+* Create an on-demand backup for:
+
+EC2 Instance
+RDS Database
+![15](./imgs/Screenshot%202026-06-13%20160248.png)
+
+----
+
+# **Step 13: Verify Backup Jobs**
+
+Navigate to:
+
+* AWS Backup → Backup Jobs
+
+* Verify that all jobs show:
+
+**Completed**
+
+---
+
+# **Step 14: Verify Recovery Points**
+
+Navigate to:
+
+**AWS Backup → Backup Vaults → project-backup-vault**
+
+Verify:
+
+* EC2 Recovery Point
+* RDS Recovery Point
+
+![16](./imgs/Screenshot%202026-06-13%20161853.png)
+
+---
+
+# Conclusion
+
+This project provided hands-on experience with AWS Backup, Amazon EC2, and Amazon RDS. A centralized backup strategy was implemented to protect cloud infrastructure and database resources. Automated backups were configured, recovery points were validated, and disaster recovery concepts were explored.
+The project enhanced practical knowledge of cloud resource management, backup planning, database administration, VPC networking, and security group configuration. These skills are essential for AWS Cloud Engineer, Cloud Administrator, and DevOps Engineer roles.
